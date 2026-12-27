@@ -1,4 +1,5 @@
 pub mod dbg;
+mod reorient;
 
 use dbg::*;
 
@@ -60,7 +61,20 @@ pub enum Orientation{
 /// Given a stream of unitigs, returns a vector of orientations, one for each sequence, aiming to
 /// minimize the number of unitigs which do not have an incoming edge in the de Bruijn graph
 /// of order k.
-pub fn optimize_unitig_orientation<'a, SS: SeqStream<'a>>(mut input: SS, k: usize) -> Vec<Orientation>{
+///
+/// The sequences must consist of the characters ACGT only, and be at least k - 1 long. Panics if a
+/// sequence is too short, or if its first or last k - 1 characters have another character.
+///
+/// Uses `n_threads` threads and about 70 bytes per sequence at the peak for k <= 33, somewhat more
+/// (about 110 bytes) for larger k. For k > 65, the (k-1)-mers are compared by 128-bit hashes; a
+/// collision is very unlikely, and could only make the orientations slightly worse.
+pub fn optimize_unitig_orientation<'a, SS: SeqStream<'a>>(input: SS, k: usize, n_threads: usize) -> Vec<Orientation>{
+    reorient::optimize_unitig_orientation(input, k, n_threads)
+}
+
+// The same result by building the DBG in memory: the reference in the tests.
+#[cfg(test)]
+fn optimize_unitig_orientation_with_dbg<'a, SS: SeqStream<'a>>(mut input: SS, k: usize) -> Vec<Orientation>{
     let mut db = jseqio::seq_db::SeqDB::new();
     let mut rc_db = jseqio::seq_db::SeqDB::new();
     let mut rc_buf = Vec::<u8>::new();
@@ -320,7 +334,7 @@ mod tests {
         // CCG
 
         // Run the test
-        let orientations = optimize_unitig_orientation(data.clone().into_iter(), k);
+        let orientations = optimize_unitig_orientation(data.clone().into_iter(), k, 2);
 
         // Two possible answers
         let ans1 = vec![Reverse, Reverse, Forward, Forward, Forward];

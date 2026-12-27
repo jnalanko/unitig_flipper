@@ -52,19 +52,27 @@ fn main() {
             .short('k')
             .required(true)
             .value_parser(clap::value_parser!(usize))
+        )
+        .arg(Arg::new("threads")
+            .help("Number of threads")
+            .long("threads")
+            .short('t')
+            .default_value("4")
+            .value_parser(clap::value_parser!(usize))
         );
 
     let cli_matches = cli.get_matches();
     let infile: &PathBuf = cli_matches.get_one("input").unwrap();
     let outfile: &PathBuf = cli_matches.get_one("output").unwrap();
     let k: usize = *cli_matches.get_one("k").unwrap();
+    let n_threads: usize = *cli_matches.get_one("threads").unwrap();
 
     let reader = DynamicFastXReader::from_file(infile).unwrap();
     let mut writer = DynamicFastXWriter::new_to_file(outfile).unwrap();
 
     let reader = MyReader{inner: reader};
 
-    let orientations = optimize_unitig_orientation(reader, k);
+    let orientations = optimize_unitig_orientation(reader, k, n_threads);
 
     let n_forward = orientations.iter().fold(0_usize, |acc, &x| (acc + (x == Orientation::Forward) as usize));
     info!("{}% Forward", 100.0 * n_forward as f64 / orientations.len() as f64);

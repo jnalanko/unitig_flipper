@@ -1,6 +1,6 @@
 [package]
 name = "unitig_flipper"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "Reorienting unitigs to reduce the number of dummy nodes in an SBWT."
@@ -13,6 +13,7 @@ jseqio = "0.1.2"
 clap = { version = "4.0", features = ["derive"] }
 clap_complete = "4.0"
 log = "0.4"
+rayon = "1"
 env_logger = "0.10"
 rand = "0.8"
 

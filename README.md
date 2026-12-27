@@ -16,11 +16,14 @@ This produces the binary to `target/release/unitig_flipper`. If you want to inst
 ## Usage
 
 ```
-Usage: unitig_flipper --input <input> --output <output> -k <k>
+Usage: unitig_flipper [OPTIONS] --input <input> --output <output> -k <k>
 
 Options:
-  -i, --input <input>    Input FASTA or FASTQ file, possibly gzipped
-  -o, --output <output>  Output FASTA or FASTQ file, possibly gzipped
-  -k <k>                 k-mer length
-  -h, --help             Print help
+  -i, --input <input>      Input FASTA or FASTQ file, possibly gzipped
+  -o, --output <output>    Output FASTA or FASTQ file, possibly gzipped
+  -k <k>                   k-mer length
+  -t, --threads <threads>  Number of threads [default: 4]
+  -h, --help               Print help
 ```
+
+The unitigs must consist of the characters ACGT only.
